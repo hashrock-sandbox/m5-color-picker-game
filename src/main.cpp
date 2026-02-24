@@ -122,6 +122,41 @@ uint16_t rgb888to565(uint8_t r, uint8_t g, uint8_t b) {
 }
 
 // ============================================================
+// Sound effects (using M5.Speaker beep)
+// ============================================================
+void soundPipo() {
+  M5.Speaker.tone(1200, 40);
+  delay(50);
+  M5.Speaker.tone(800, 40);
+}
+
+void soundGood() {
+  M5.Speaker.tone(880, 30);
+  delay(40);
+  M5.Speaker.tone(1100, 30);
+  delay(40);
+  M5.Speaker.tone(1320, 50);
+}
+
+void soundBad() {
+  M5.Speaker.tone(400, 50);
+  delay(60);
+  M5.Speaker.tone(250, 100);
+}
+
+void soundHungry() {
+  M5.Speaker.tone(1000, 25);
+}
+
+void soundGameOver() {
+  M5.Speaker.tone(500, 75);
+  delay(90);
+  M5.Speaker.tone(400, 75);
+  delay(90);
+  M5.Speaker.tone(300, 150);
+}
+
+// ============================================================
 // Generate random wanted color
 // ============================================================
 void generateWantedColor() {
@@ -129,6 +164,7 @@ void generateWantedColor() {
   wantG = random(0, 256);
   wantB = random(0, 256);
   isHungry = true;
+  soundHungry();
 }
 
 // ============================================================
@@ -537,6 +573,7 @@ void startFeeding() {
   feedStart = millis();
   mainStaticDirty = true;
   gameState = STATE_MAIN;
+  soundPipo();
 }
 
 // ============================================================
@@ -555,6 +592,7 @@ void judgeColor() {
     missCount = 0;
     isHungry = false;
     lastHungerTime = millis();
+    soundGood();
   } else {
     reactionGood = false;
     showDamage = true;
@@ -569,10 +607,12 @@ void judgeColor() {
       shakeOffset = 0;
       gameState = STATE_GAMEOVER;
       drawGameOverScreen();
+      soundGameOver();
       return;
     }
     isHungry = false;
     lastHungerTime = millis();
+    soundBad();
   }
 }
 
@@ -584,6 +624,7 @@ void setup() {
   M5.Power.begin();
   M5.Lcd.fillScreen(TFT_BLACK);
   M5.Lcd.setRotation(1);
+  M5.Speaker.setVolume(1); // volume 1/10
 
   // Create partial sprite for character area only
   spr.setColorDepth(16);
