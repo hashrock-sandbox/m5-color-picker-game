@@ -469,7 +469,7 @@ void drawGameOverScreen() {
 
   M5.Lcd.setTextSize(3);
   M5.Lcd.setTextColor(TFT_RED);
-  M5.Lcd.setCursor(52, 150);
+  M5.Lcd.setCursor(79, 150);
   M5.Lcd.print("GAME OVER");
 
   M5.Lcd.setTextSize(1);
@@ -545,7 +545,7 @@ void startFeeding() {
 void judgeColor() {
   float dist = colorDistance(feedR, feedG, feedB, wantR, wantG, wantB);
 
-  const float GOOD_THRESHOLD = 80.0f;
+  const float GOOD_THRESHOLD = 150.0f;
 
   showReaction = true;
   reactionStart = millis();
@@ -563,6 +563,10 @@ void judgeColor() {
     missCount++;
     lives--;
     if (lives <= 0) {
+      showReaction = false;
+      showDamage = false;
+      showFeeding = false;
+      shakeOffset = 0;
       gameState = STATE_GAMEOVER;
       drawGameOverScreen();
       return;
@@ -639,6 +643,7 @@ void loop() {
         if (elapsed >= FEED_DURATION) {
           showFeeding = false;
           judgeColor();
+          if (gameState != STATE_MAIN) break;
         }
       }
 
